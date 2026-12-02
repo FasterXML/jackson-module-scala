@@ -29,6 +29,21 @@ abstract class GenericFactoryDeserializerResolver[CC[_], CF[X[_]]](config: Scala
     .map(builderFor[A](_, valueType))
     .getOrElse(throw new IllegalStateException(s"Could not find deserializer for ${cls.getCanonicalName}. File issue on github:fasterxml/jackson-scala-module."))
 
+  /**
+   * Finds the factory for a collection class once and returns a function that creates a new builder on each call.
+   * A subclass that overrides `builderFor(cls, valueType)` to support classes that are not in `factories`
+   * should override this method too, as this is the method that the deserializers use.
+   *
+   * @since 3.3.1
+   */
+  def builderSupplierFor[A](cls: Class[_], valueType: JavaType): () => Builder[A] = {
+    val factory = factories
+      .find(_._1.isAssignableFrom(cls))
+      .map(_._2)
+      .getOrElse(throw new IllegalStateException(s"Could not find deserializer for ${cls.getCanonicalName}. File issue on github:fasterxml/jackson-scala-module."))
+    () => builderFor[A](factory, valueType)
+  }
+
   override def findCollectionLikeDeserializer(collectionType: CollectionLikeType,
                                               deserializationConfig: DeserializationConfig,
                                               beanDesc: BeanDescription.Supplier,
@@ -106,8 +121,12 @@ abstract class GenericFactoryDeserializerResolver[CC[_], CF[X[_]]](config: Scala
 
     override def canCreateUsingDefault = true
 
+    // resolved on first use and not per collection that is read
+    private lazy val builderSupplier: () => Builder[AnyRef] =
+      builderSupplierFor[AnyRef](collectionType.getRawClass, valueType)
+
     override def createUsingDefault(ctxt: DeserializationContext) =
-      new BuilderWrapper[AnyRef](builderFor[AnyRef](collectionType.getRawClass, valueType))
+      new BuilderWrapper[AnyRef](builderSupplier())
   }
 
   private class Deserializer[A](collectionType: JavaType, containerDeserializer: CollectionDeserializer)
