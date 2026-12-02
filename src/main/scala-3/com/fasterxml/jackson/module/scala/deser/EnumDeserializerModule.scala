@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.deser.std.StdDeserializer
 import com.fasterxml.jackson.databind._
 import com.fasterxml.jackson.module.scala.JacksonModule
 
-import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.{InvocationTargetException, Method}
 import scala.languageFeature.postfixOps
 import scala.reflect.Enum
 import scala.util.Try
@@ -16,14 +16,25 @@ private object EnumDeserializerShared {
   val StringClass = classOf[String]
   val EnumClass = classOf[Enum]
 
+  private final class EnumMethods(val valueOf: Option[Method], val fromOrdinal: Option[Method])
+
+  // The methods are looked up once per enum class and not for each value that is read.
+  // ClassValue does not stop the classes from being unloaded.
+  private val enumMethods: ClassValue[EnumMethods] = new ClassValue[EnumMethods] {
+    override def computeValue(clz: Class[_]): EnumMethods = new EnumMethods(
+      Try(clz.getMethod("valueOf", StringClass)).toOption,
+      Try(clz.getMethod("fromOrdinal", IntClass)).toOption
+    )
+  }
+
   def tryValueOf(clz: Class[_], key: String): Option[_] = {
-    Try(clz.getMethod("valueOf", EnumDeserializerShared.StringClass)).toOption.map { method =>
+    enumMethods.get(clz).valueOf.map { method =>
       method.invoke(None.orNull, key)
     }
   }
 
   def matchBasedOnOrdinal(clz: Class[_], key: String): Option[_] = {
-    Try(clz.getMethod("fromOrdinal", IntClass)).toOption.flatMap { method =>
+    enumMethods.get(clz).fromOrdinal.flatMap { method =>
       var i = 0
       var matched: Option[_] = None
       var complete = false
