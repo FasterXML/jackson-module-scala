@@ -95,6 +95,15 @@ class EnumerationSerializerTest extends SerializerTest {
     serialize(day) should be ("""{"enumClass":"tools.jackson.module.scala.OuterWeekday$InnerWeekday","value":"Fri"}""")
   }
 
+  it should "write the class of each Enumeration when values of several are serialized in turn" in {
+    // the values of every Enumeration share their classes, so the name must not be remembered per value class
+    for (_ <- 1 to 3) {
+      serialize(Weekday.Fri) should be ("""{"enumClass":"tools.jackson.module.scala.Weekday","value":"Fri"}""")
+      serialize(InnerWeekday.Mon) should be ("""{"enumClass":"tools.jackson.module.scala.OuterWeekday$InnerWeekday","value":"Mon"}""")
+      serialize(Weekday.Mon) should be ("""{"enumClass":"tools.jackson.module.scala.Weekday","value":"Mon"}""")
+    }
+  }
+
   it should "serialize an annotated Enumeration with custom values" in {
     serialize(OptionTypeHolder(OptionType.STRING)) should be ("""{"optionType":"string"}""")
   }
