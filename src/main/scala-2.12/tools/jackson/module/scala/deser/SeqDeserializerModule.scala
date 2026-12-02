@@ -57,6 +57,14 @@ trait SeqDeserializerModule extends ScalaTypeModifierModule {
           }
         }
 
+        override def builderSupplierFor[A](cls: Class[_], valueType: JavaType): () => Builder[A] = {
+          if (UNROLLED_BUFFER_CLASS.isAssignableFrom(cls)) {
+            () => mutable.UnrolledBuffer.newBuilder[A](ClassTag(valueType.getRawClass))
+          } else {
+            super.builderSupplierFor[A](cls, valueType)
+          }
+        }
+
         override def findCollectionLikeDeserializer(collectionType: CollectionLikeType,
                                                     deserializationConfig: DeserializationConfig,
                                                     beanDesc: BeanDescription.Supplier,
