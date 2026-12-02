@@ -9,7 +9,7 @@ import tools.jackson.module.scala.{JacksonModule, ScalaModule, Scala3EnumSupport
 import tools.jackson.module.scala.JacksonModule.InitializerBuilder
 import tools.jackson.module.scala.util.Scala3EnumInfo
 
-import java.lang.reflect.InvocationTargetException
+import java.lang.reflect.{InvocationTargetException, Method}
 import scala.reflect.Enum
 import scala.util.Try
 import scala.util.control.NonFatal
@@ -19,8 +19,19 @@ private[scala] object EnumDeserializerShared {
   val StringClass = classOf[String]
   val EnumClass = classOf[Enum]
 
+  private final class EnumMethods(val valueOf: Option[Method], val values: Option[Method])
+
+  // The methods are looked up once per enum class and not for each value that is read.
+  // ClassValue does not stop the classes from being unloaded.
+  private val enumMethods: ClassValue[EnumMethods] = new ClassValue[EnumMethods] {
+    override def computeValue(clz: Class[_]): EnumMethods = new EnumMethods(
+      Try(clz.getMethod("valueOf", StringClass)).toOption,
+      Try(clz.getMethod("values")).toOption
+    )
+  }
+
   def tryValueOf(clz: Class[_], key: String): Option[_] = {
-    Try(clz.getMethod("valueOf", EnumDeserializerShared.StringClass)).toOption.map { method =>
+    enumMethods.get(clz).valueOf.map { method =>
       method.invoke(None.orNull, key)
     }
   }
@@ -60,7 +71,7 @@ private[scala] object EnumDeserializerShared {
   }
 
   private def valuesOf(clz: Class[_]): Option[Array[AnyRef]] = {
-    Try(clz.getMethod("values")).toOption.flatMap { method =>
+    enumMethods.get(clz).values.flatMap { method =>
       try {
         Option(method.invoke(None.orNull)).map(_.asInstanceOf[Array[AnyRef]])
       } catch {
