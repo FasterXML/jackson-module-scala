@@ -29,6 +29,21 @@ abstract class GenericMapFactoryDeserializerResolver[CC[K, V], CF[X[_, _]]] exte
     .map(builderFor[K, V](_, keyType, valueType))
     .getOrElse(throw new IllegalStateException(s"Could not find deserializer for ${cls.getCanonicalName}. File issue on github:fasterxml/jackson-scala-module."))
 
+  /**
+   * Finds the factory for a map class once and returns a function that creates a new builder on each call.
+   * A subclass that overrides `builderFor(cls, keyType, valueType)` to support classes that are not in
+   * `factories` should override this method too, as this is the method that the deserializers use.
+   *
+   * @since 2.23.1
+   */
+  def builderSupplierFor[K, V](cls: Class[_], keyType: JavaType, valueType: JavaType): () => Builder[K, V] = {
+    val factory = factories
+      .find(_._1.isAssignableFrom(cls))
+      .map(_._2)
+      .getOrElse(throw new IllegalStateException(s"Could not find deserializer for ${cls.getCanonicalName}. File issue on github:fasterxml/jackson-scala-module."))
+    () => builderFor[K, V](factory, keyType, valueType)
+  }
+
   override def findMapLikeDeserializer(theType: MapLikeType,
                                        config: DeserializationConfig,
                                        beanDesc: BeanDescription,
@@ -115,11 +130,14 @@ abstract class GenericMapFactoryDeserializerResolver[CC[K, V], CF[X[_, _]]] exte
   private class Instantiator(config: DeserializationConfig, mapType: MapLikeType) extends StdValueInstantiator(config, mapType) {
     override def canCreateUsingDefault = true
 
+    // resolved on first use and not per map that is read
+    private lazy val builderSupplier: () => Builder[AnyRef, AnyRef] =
+      builderSupplierFor[AnyRef, AnyRef](mapType.getRawClass, mapType.getKeyType, mapType.getContentType)
+
     override def createUsingDefault(ctxt: DeserializationContext) = {
       val trackValues = ctxt.isEnabled(StreamReadCapability.DUPLICATE_PROPERTIES) &&
         objClass == mapType.getContentType.getRawClass
-      new BuilderWrapper[AnyRef, AnyRef](builderFor[AnyRef, AnyRef]
-        (mapType.getRawClass, mapType.getKeyType, mapType.getContentType), trackValues)
+      new BuilderWrapper[AnyRef, AnyRef](builderSupplier(), trackValues)
     }
   }
 
