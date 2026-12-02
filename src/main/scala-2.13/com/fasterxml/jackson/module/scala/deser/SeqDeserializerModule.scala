@@ -60,6 +60,12 @@ trait SeqDeserializerModule extends ScalaTypeModifierModule {
     override def builderFor[A](cls: Class[_], valueType: JavaType): Builder[A] = tryTagFactory[A](cls, valueType)
         .getOrElse(super.builderFor[A](cls, valueType))
 
+    override def builderSupplierFor[A](cls: Class[_], valueType: JavaType): () => Builder[A] =
+      tagFactories.find(_._1.isAssignableFrom(cls)).map(_._2) match {
+        case Some(tagFactory) => () => builderFor[A](tagFactory, valueType)
+        case _ => super.builderSupplierFor[A](cls, valueType)
+      }
+
     override def findCollectionLikeDeserializer(collectionType: CollectionLikeType,
                                                 config: DeserializationConfig,
                                                 beanDesc: BeanDescription,
