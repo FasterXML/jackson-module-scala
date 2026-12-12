@@ -25,6 +25,13 @@ jobs:
         os: [ubuntu-latest]
         scala: [2.12.21, 2.13.18, 3.3.9, 3.9.0]
         java: [zulu@17, zulu@21, zulu@25, zulu@26]
+        exclude:
+          - scala: 3.9.0
+            java: zulu@21
+          - scala: 3.9.0
+            java: zulu@25
+          - scala: 3.9.0
+            java: zulu@26
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout current branch (full)
@@ -67,10 +74,7 @@ jobs:
       - name: Setup sbt
         uses: sbt/setup-sbt@v1
 
-      - name: Check that workflows are up to date
-        run: sbt -J-Xmx2G '++ ${{ matrix.scala }}!; githubWorkflowCheck'
-
-      - run: sbt -J-Xmx2G '++ ${{ matrix.scala }}!; test; mimaReportBinaryIssues'
+      - run: sbt -J-Xmx2G '++ ${{ matrix.scala }}!; githubWorkflowCheck; test; mimaReportBinaryIssues'
 
       - name: Compress target directories
         run: tar chf targets.tar target project/target

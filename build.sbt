@@ -164,13 +164,34 @@ ThisBuild / githubWorkflowSbtCommand := "sbt -J-Xmx2G"
 val extraScalaVersionsForCI = Seq("3.9.0")
 ThisBuild / githubWorkflowScalaVersions := (ThisBuild / crossScalaVersions).value ++ extraScalaVersionsForCI
 ThisBuild / githubWorkflowBuildSbtStepPreamble := Seq("++ ${{ matrix.scala }}!")
+// The plugin checks that the workflow is up to date in a step of its own, which costs a second sbt
+// start-up per job; the check runs in the build step instead (see githubWorkflowBuild).
+val workflowCheckStepName = "Check that workflows are up to date"
 // Forcing also sets ThisBuild / scalaVersion, which is where the publish job takes its one Scala
 // version from, so the workflow the check step regenerates would differ from job to job. Pin it.
 ThisBuild / githubWorkflowGeneratedCI ~= { jobs =>
-  jobs.map(job => if (job.id == "publish") job.copy(scalas = List(scala213Version)) else job)
+  jobs.map { job =>
+    if (job.id == "publish") job.copy(scalas = List(scala213Version))
+    else if (job.id == "build") job.copy(steps = job.steps.filterNot(_.name.contains(workflowCheckStepName)))
+    else job
+  }
 }
-ThisBuild / githubWorkflowJavaVersions := Seq(JavaSpec(Zulu, "17"), JavaSpec(Zulu, "21"), JavaSpec(Zulu, "25"), JavaSpec(Zulu, "26"))
-ThisBuild / githubWorkflowBuild := Seq(WorkflowStep.Sbt(List("test", "mimaReportBinaryIssues")))
+val primaryJava = JavaSpec(Zulu, "17")
+val otherJavas = Seq(JavaSpec(Zulu, "21"), JavaSpec(Zulu, "25"), JavaSpec(Zulu, "26"))
+ThisBuild / githubWorkflowJavaVersions := primaryJava +: otherJavas
+// The published versions (crossScalaVersions) are tested on every JDK; the extra CI-only versions
+// only on the minimum one. Fewer jobs also means fewer concurrent downloads from Maven Central,
+// which rate-limits (HTTP 429) a matrix that resolves everything at once.
+ThisBuild / githubWorkflowBuildMatrixExclusions ++= {
+  val publishedScalas = (ThisBuild / crossScalaVersions).value.toSet
+  for {
+    scala <- (ThisBuild / githubWorkflowScalaVersions).value if !publishedScalas(scala)
+    java <- otherJavas
+  } yield MatrixExclude(Map("scala" -> scala, "java" -> java.render))
+}
+ThisBuild / githubWorkflowBuild := Seq(
+  WorkflowStep.Sbt(List("githubWorkflowCheck", "test", "mimaReportBinaryIssues"))
+)
 ThisBuild / githubWorkflowTargetBranches := Seq("3.x", "3.2", "3.1", "3.0")
 ThisBuild / githubWorkflowTargetTags ++= Seq("v*")
 ThisBuild / githubWorkflowPublishTargetBranches :=
