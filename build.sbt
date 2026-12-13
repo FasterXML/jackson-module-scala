@@ -23,7 +23,7 @@ ThisBuild / publishTo := {
 
 // resolvers += Resolver.sonatypeCentralSnapshots
 
-ThisBuild / version := "2.18.13-SNAPSHOT"
+// ThisBuild / version := "2.18.13-SNAPSHOT"
 val jacksonCoreVersion = "2.18.13"
 val jacksonNonCoreVersion = jacksonCoreVersion
 
