@@ -24,11 +24,11 @@ ThisBuild / publishTo := {
 
 bomFormat := "xml"
 
-// resolvers += Resolver.sonatypeCentralSnapshots
+resolvers += Resolver.sonatypeCentralSnapshots
 
-// ThisBuild / version := "2.23.1-SNAPSHOT"
+ThisBuild / version := "2.23.2-SNAPSHOT"
 val jacksonAnnotationVersion = "2.23"
-val jacksonCoreVersion = "2.23.1"
+val jacksonCoreVersion = "2.23.2-SNAPSHOT"
 val jacksonNonCoreVersion = jacksonCoreVersion
 
 autoAPIMappings := true
