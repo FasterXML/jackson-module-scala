@@ -73,7 +73,7 @@ jobs:
       - run: sbt -J-Xmx2G '++ ${{ matrix.scala }}!; test; mimaReportBinaryIssues'
 
       - name: Compress target directories
-        run: tar cf targets.tar target project/target
+        run: tar chf targets.tar target project/target
 
       - name: Upload target directories
         uses: actions/upload-artifact@v7
