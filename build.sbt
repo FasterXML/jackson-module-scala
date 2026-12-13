@@ -192,7 +192,7 @@ ThisBuild / githubWorkflowBuildMatrixExclusions ++= {
 ThisBuild / githubWorkflowBuild := Seq(
   WorkflowStep.Sbt(List("githubWorkflowCheck", "test", "mimaReportBinaryIssues"))
 )
-ThisBuild / githubWorkflowTargetBranches := Seq("3.x", "3.2", "3.1", "3.0")
+ThisBuild / githubWorkflowTargetBranches := Seq("3.*")
 ThisBuild / githubWorkflowTargetTags ++= Seq("v*")
 ThisBuild / githubWorkflowPublishTargetBranches :=
   Seq(
