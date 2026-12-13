@@ -24,9 +24,9 @@ ThisBuild / publishTo := {
 
 bomFormat := "xml"
 
-//resolvers += Resolver.sonatypeCentralSnapshots
-//ThisBuild / version := "3.1.10-SNAPSHOT"
-val jacksonVersion = "3.1.10"
+resolvers += Resolver.sonatypeCentralSnapshots
+ThisBuild / version := "3.1.11-SNAPSHOT"
+val jacksonVersion = "3.1.11-SNAPSHOT"
 
 autoAPIMappings := true
 
