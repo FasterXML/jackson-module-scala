@@ -1,5 +1,11 @@
 Check VERSION.md for jackson-module-scala 2.x release information. This file tracks jackson-module-scala 3.x.
 
+# 3.3.1
+
+This patch release tracks Jackson 3.3.1.
+
+* [[gh-pr-920]](https://github.com/FasterXML/jackson-module-scala/pull/920) Cache ScalaTypeModifier checks per class and resolve collection builder factories once.
+
 # 3.3.0
 
 This patch release tracks Jackson 3.3.0. The 3.3 series has full support for Scala 2.12, 2.13 and 3.
@@ -43,6 +49,16 @@ of the upstream Jackson projects.
 
 This patch release tracks Jackson 3.2.0. The 3.2 series has full support for Scala 2.12, 2.13 and 3.
 There are no new fixes in this release.
+
+# 3.1.10
+
+There are no new fixes in this release; it serves to track the 3.1.10 release
+of the upstream Jackson projects.
+
+# 3.1.9
+
+There are no new fixes in this release; it serves to track the 3.1.9 release
+of the upstream Jackson projects.
 
 # 3.1.8
 
