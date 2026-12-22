@@ -8,7 +8,7 @@ addSbtPlugin("com.github.sbt" % "sbt-site" % "1.8.0")
 
 addSbtPlugin("com.typesafe" % "sbt-mima-plugin" % "1.1.6")
 
-addSbtPlugin("com.github.sbt" % "sbt-github-actions" % "0.32.2")
+addSbtPlugin("com.github.sbt" % "sbt-github-actions" % "0.33.0")
 
 addSbtPlugin("com.github.sbt" % "sbt-git" % "2.2.0")
 addSbtPlugin("org.xerial.sbt" % "sbt-sonatype" % "3.12.2")
