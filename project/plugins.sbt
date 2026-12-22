@@ -8,7 +8,7 @@ addSbtPlugin("com.github.sbt" % "sbt-site" % "1.8.0")
 
 addSbtPlugin("com.typesafe" % "sbt-mima-plugin" % "1.2.1")
 
-addSbtPlugin("com.github.sbt" % "sbt-github-actions" % "0.32.2")
+addSbtPlugin("com.github.sbt" % "sbt-github-actions" % "0.33.0")
 
 addSbtPlugin("com.github.sbt" % "sbt-pgp" % "2.4.0")
 addSbtPlugin("com.github.sbt" % "sbt-git" % "3.0.0")
