@@ -12,7 +12,7 @@ streaming, node, and object mapping (akin to the three independent models
 The object mapping model is a high-level processing model that allows the
 user to project JSON data onto a domain-specific data model appropriate
 for their application, without having to deal with the low-level mechanics
-of JSON parsing. It is the standard object mapping parser implementaton
+of JSON parsing. It is the standard object mapping parser implementation
 in [Jersey], the reference implementation for JSR-311
 (Java API for
 Restful Web Services).
